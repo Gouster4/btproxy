@@ -83,8 +83,8 @@ jobs:
             cxx_cmd: "zig c++ -target riscv64-linux-musl -mcpu=generic_rv64 -static"
           - name: btproxy-riscv32-musl-static
             target: riscv32-linux-musl
-            cc_cmd: "zig cc -target riscv32-linux-musl -mcpu=generic_rv32 -static"
-            cxx_cmd: "zig c++ -target riscv32-linux-musl -mcpu=generic_rv32 -static"
+            cc_cmd: "zig cc -target riscv32-linux-musl -mcpu=generic-rv32 -static"
+            cxx_cmd: "zig c++ -target riscv32-linux-musl -mcpu=generic-rv32 -static"
           - name: btproxy-powerpc64le-musl-static
             target: powerpc64le-linux-musl
             cc_cmd: "zig cc -target powerpc64le-linux-musl -static"
@@ -157,8 +157,8 @@ jobs:
             use_zig_gnu: "false"
           - name: btproxy-riscv32-glibc
             target: riscv32-linux-gnu
-            cc_cmd: "zig cc -mcpu=generic_rv32"
-            cxx_cmd: "zig c++ -mcpu=generic_rv32"
+            cc_cmd: "zig cc -mcpu=generic-rv32"
+            cxx_cmd: "zig c++ -mcpu=generic-rv32"
             use_zig_gnu: "true"
           - name: btproxy-powerpc64le-glibc
             target: powerpc64le-linux-gnu
