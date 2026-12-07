@@ -236,8 +236,10 @@ jobs:
               riscv32|riscv64) ARCH="riscv" ;;
               armeb) ARCH="arm" ;;
             esac
-            CPUS="$(zig targets 2>/dev/null | python3 -c '
-import json, sys
+            CPUS="$(zig targets 2>/dev/null | python3 - "$ARCH" << 'EOF'
+import json
+import sys
+
 arch = sys.argv[1]
 try:
     data = json.load(sys.stdin)
@@ -245,7 +247,8 @@ try:
     print(" ".join(str(c) for c in cpus))
 except Exception:
     pass
-' "$ARCH")"
+EOF
+)"
             [ -n "$CPUS" ] || CPUS="(none listed for $ARCH in zig targets)"
             echo "::error::supported mcpus: $CPUS"
           }
@@ -279,6 +282,7 @@ except Exception:
             --enable-tools; then
             echo "=== config.log ==="
             cat config.log || true
+            grep -E "error:|unable to parse|unknown target" config.log 2>/dev/null | tail -n 10 || true
             print_supported_mcpus "${{ matrix.target }}"
             exit 1
           fi
