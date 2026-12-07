@@ -1,0 +1,112 @@
+name: Build Upstream BlueZ btproxy (musl & glibc)
+
+on:
+  workflow_dispatch:
+    inputs:
+      bluez_ref:
+        description: 'BlueZ git ref/branch/tag (default: master)'
+        required: false
+        default: 'master'
+  schedule:
+    - cron: '0 4 * * 1' # Weekly check/build every Monday at 04:00 UTC
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: btproxy-x86_64-musl-static
+            target: x86_64-linux-musl
+            static: "true"
+          - name: btproxy-aarch64-musl-static
+            target: aarch64-linux-musl
+            static: "true"
+          - name: btproxy-armv7-musleabihf-static
+            target: armv7l-linux-musleabihf
+            static: "true"
+          - name: btproxy-mipsel-musl-static
+            target: mipsel-linux-musl
+            static: "true"
+          - name: btproxy-x86_64-glibc
+            target: x86_64-linux-gnu
+            static: "false"
+          - name: btproxy-aarch64-glibc
+            target: aarch64-linux-gnu
+            static: "false"
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            autoconf automake libtool pkg-config make curl xz-utils file git \
+            libglib2.0-dev libdbus-1-dev libudev-dev libical-dev libreadline-dev
+
+      - name: Setup Zig cross-compiler (for static musl & multi-arch)
+        uses: goto-bus-stop/setup-zig@v2
+        with:
+          version: 0.13.0
+
+      - name: Clone upstream BlueZ
+        run: |
+          REF="${{ inputs.bluez_ref || 'master' }}"
+          git clone --depth 1 --branch "$REF" https://git.kernel.org/pub/scm/bluetooth/bluez.git bluez
+          cd bluez
+          echo "BLUEZ_SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
+          echo "BLUEZ_VER=$(grep -E '^AC_INIT\(' configure.ac | sed -E 's/.*\[([0-9]+\.[0-9]+)\].*/\1/')" >> "$GITHUB_ENV"
+
+      - name: Build tools/btproxy
+        run: |
+          cd bluez
+          ./bootstrap
+          if [ "${{ matrix.static }}" = "true" ]; then
+            export CC="zig cc -target ${{ matrix.target }} -static"
+            export CXX="zig c++ -target ${{ matrix.target }} -static"
+          else
+            export CC="zig cc -target ${{ matrix.target }}"
+            export CXX="zig c++ -target ${{ matrix.target }}"
+          fi
+          ./configure \
+            --host="${{ matrix.target }}" \
+            --disable-systemd \
+            --disable-udev \
+            --disable-cups \
+            --disable-obex \
+            --disable-client \
+            --disable-monitor \
+            --disable-manpages \
+            --disable-datafiles \
+            --enable-tools
+          make -j"$(nproc)" tools/btproxy
+          cp tools/btproxy "../${{ matrix.name }}"
+          cd ..
+          file "${{ matrix.name }}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download built binaries
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="bluez-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$TAG" dist/*/* \
+            --title "Upstream BlueZ btproxy ($TAG)" \
+            --notes "Automated build of upstream BlueZ \`tools/btproxy\` (musl static & glibc)."
