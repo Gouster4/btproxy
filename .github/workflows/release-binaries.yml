@@ -602,7 +602,7 @@ jobs:
               print(" ".join(seen))
           except Exception:
               pass
-EOF
+          EOF
           )"
             [ -n "$CPUS" ] || CPUS="(none listed for $ARCH in zig targets)"
             echo "::warning::experimental target failed; supported mcpus: $CPUS"
