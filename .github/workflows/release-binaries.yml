@@ -570,40 +570,7 @@ jobs:
           print_supported_mcpus() {
             ARCH="${1%%-*}"
             ARCH="${ARCH%%_*}"
-            CPUS="$(zig targets 2>/dev/null | python3 - "$ARCH" << 'EOF'
-          import json
-          import sys
-
-          arch = sys.argv[1]
-          found = []
-
-          def walk(obj, ctx=""):
-              if isinstance(obj, dict):
-                  for k, v in obj.items():
-                      k_str = str(k)
-                      next_ctx = f"{ctx}.{k_str}" if ctx else k_str
-                      if k_str.lower() == "cpus" and isinstance(v, list):
-                          if arch.lower() in next_ctx.lower() or any(arch.lower() in str(x).lower() for x in v):
-                              found.extend(str(x) for x in v)
-                      walk(v, next_ctx)
-              elif isinstance(obj, list):
-                  for item in obj:
-                      walk(item, ctx)
-
-          try:
-              data = json.load(sys.stdin)
-              if isinstance(data, dict) and arch in data and isinstance(data[arch], dict):
-                  found.extend(str(x) for x in data[arch].get("cpus", []))
-              walk(data)
-              seen = []
-              for c in found:
-                  if c not in seen:
-                      seen.append(c)
-              print(" ".join(seen))
-          except Exception:
-              pass
-          EOF
-          )"
+            CPUS="$(zig targets 2>/dev/null | python3 -c 'import json, sys; arch = sys.argv[1]; data = json.load(sys.stdin) if sys.stdin.readable() else {}; print(" ".join(dict.fromkeys(str(c) for x in ([data.get(arch, {}).get("cpus", [])] if isinstance(data, dict) else []) for c in x)))' "$ARCH" 2>/dev/null || true)"
             [ -n "$CPUS" ] || CPUS="(none listed for $ARCH in zig targets)"
             echo "::warning::experimental target failed; supported mcpus: $CPUS"
           }
