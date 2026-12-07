@@ -8,7 +8,7 @@ on:
         required: false
         default: 'master'
   schedule:
-    - cron: '0 4 * * 1' # Weekly check/build every Monday at 04:00 UTC
+    - cron: '0 4 * * 1'
 
 permissions:
   contents: write
@@ -20,79 +20,107 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Static musl builds (ideal for OpenWrt and standalone deployments)
+          # Static musl builds via zig cc
           - name: btproxy-x86_64-musl-static
             target: x86_64-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target x86_64-linux-musl -static"
+            cxx_cmd: "zig c++ -target x86_64-linux-musl -static"
           - name: btproxy-x86-musl-static
             target: x86-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target x86-linux-musl -static"
+            cxx_cmd: "zig c++ -target x86-linux-musl -static"
           - name: btproxy-aarch64-musl-static
             target: aarch64-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target aarch64-linux-musl -static"
+            cxx_cmd: "zig c++ -target aarch64-linux-musl -static"
           - name: btproxy-armv7-musleabihf-static
             target: arm-linux-musleabihf
-            static: "true"
+            cc_cmd: "zig cc -target arm-linux-musleabihf -static"
+            cxx_cmd: "zig c++ -target arm-linux-musleabihf -static"
           - name: btproxy-mipsel-musl-static
             target: mipsel-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target mipsel-linux-musl -static"
+            cxx_cmd: "zig c++ -target mipsel-linux-musl -static"
           - name: btproxy-mips-musl-static
             target: mips-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target mips-linux-musl -static"
+            cxx_cmd: "zig c++ -target mips-linux-musl -static"
           - name: btproxy-mips64el-musl-static
             target: mips64el-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target mips64el-linux-musl -static"
+            cxx_cmd: "zig c++ -target mips64el-linux-musl -static"
           - name: btproxy-riscv64-musl-static
             target: riscv64-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target riscv64-linux-musl -static"
+            cxx_cmd: "zig c++ -target riscv64-linux-musl -static"
           - name: btproxy-powerpc64le-musl-static
             target: powerpc64le-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target powerpc64le-linux-musl -static"
+            cxx_cmd: "zig c++ -target powerpc64le-linux-musl -static"
           - name: btproxy-loongarch64-musl-static
             target: loongarch64-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target loongarch64-linux-musl -static"
+            cxx_cmd: "zig c++ -target loongarch64-linux-musl -static"
           - name: btproxy-s390x-musl-static
             target: s390x-linux-musl
-            static: "true"
+            cc_cmd: "zig cc -target s390x-linux-musl -static"
+            cxx_cmd: "zig c++ -target s390x-linux-musl -static"
 
-          # Dynamic glibc builds
+          # Dynamic glibc builds via Debian gcc cross-compilers
           - name: btproxy-x86_64-glibc
             target: x86_64-linux-gnu
-            static: "false"
+            cc_cmd: "gcc"
+            cxx_cmd: "g++"
           - name: btproxy-x86-glibc
-            target: x86-linux-gnu
-            static: "false"
+            target: i686-linux-gnu
+            cc_cmd: "i686-linux-gnu-gcc"
+            cxx_cmd: "i686-linux-gnu-g++"
           - name: btproxy-aarch64-glibc
             target: aarch64-linux-gnu
-            static: "false"
+            cc_cmd: "aarch64-linux-gnu-gcc"
+            cxx_cmd: "aarch64-linux-gnu-g++"
           - name: btproxy-armv7-gnuhf-glibc
             target: arm-linux-gnueabihf
-            static: "false"
+            cc_cmd: "arm-linux-gnueabihf-gcc"
+            cxx_cmd: "arm-linux-gnueabihf-g++"
           - name: btproxy-mipsel-glibc
             target: mipsel-linux-gnu
-            static: "false"
+            cc_cmd: "mipsel-linux-gnu-gcc"
+            cxx_cmd: "mipsel-linux-gnu-g++"
           - name: btproxy-riscv64-glibc
             target: riscv64-linux-gnu
-            static: "false"
+            cc_cmd: "riscv64-linux-gnu-gcc"
+            cxx_cmd: "riscv64-linux-gnu-g++"
           - name: btproxy-powerpc64le-glibc
             target: powerpc64le-linux-gnu
-            static: "false"
+            cc_cmd: "powerpc64le-linux-gnu-gcc"
+            cxx_cmd: "powerpc64le-linux-gnu-g++"
           - name: btproxy-loongarch64-glibc
             target: loongarch64-linux-gnu
-            static: "false"
+            cc_cmd: "loongarch64-linux-gnu-gcc"
+            cxx_cmd: "loongarch64-linux-gnu-g++"
           - name: btproxy-s390x-glibc
             target: s390x-linux-gnu
-            static: "false"
+            cc_cmd: "s390x-linux-gnu-gcc"
+            cxx_cmd: "s390x-linux-gnu-g++"
 
     steps:
       - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            autoconf automake libtool pkg-config make curl xz-utils file git \
-            libglib2.0-dev libdbus-1-dev libudev-dev libical-dev libreadline-dev
+            autoconf automake libtool pkg-config make curl xz-utils file git ca-certificates \
+            libglib2.0-dev libdbus-1-dev libudev-dev libical-dev libreadline-dev \
+            gcc g++ gcc-i686-linux-gnu g++-i686-linux-gnu \
+            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
+            gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf \
+            gcc-mipsel-linux-gnu g++-mipsel-linux-gnu \
+            gcc-riscv64-linux-gnu g++-riscv64-linux-gnu \
+            gcc-powerpc64le-linux-gnu g++-powerpc64le-linux-gnu \
+            gcc-loongarch64-linux-gnu g++-loongarch64-linux-gnu \
+            gcc-s390x-linux-gnu g++-s390x-linux-gnu
 
-      - name: Setup Zig cross-compiler (for static musl & multi-arch)
+      - name: Setup Zig cross-compiler
         uses: goto-bus-stop/setup-zig@v2
         with:
           version: 0.13.0
@@ -101,22 +129,14 @@ jobs:
         run: |
           REF="${{ inputs.bluez_ref || 'master' }}"
           git clone --depth 1 --branch "$REF" https://git.kernel.org/pub/scm/bluetooth/bluez.git bluez
-          cd bluez
-          echo "BLUEZ_SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
-          echo "BLUEZ_VER=$(grep -E '^AC_INIT\(' configure.ac | sed -E 's/.*\[([0-9]+\.[0-9]+)\].*/\1/')" >> "$GITHUB_ENV"
 
       - name: Build tools/btproxy
         run: |
           cd bluez
           ./bootstrap
-          if [ "${{ matrix.static }}" = "true" ]; then
-            export CC="zig cc -target ${{ matrix.target }} -static"
-            export CXX="zig c++ -target ${{ matrix.target }} -static"
-          else
-            export CC="zig cc -target ${{ matrix.target }}"
-            export CXX="zig c++ -target ${{ matrix.target }}"
-          fi
-          ./configure \
+          export CC="${{ matrix.cc_cmd }}"
+          export CXX="${{ matrix.cxx_cmd }}"
+          if ! ./configure \
             --host="${{ matrix.target }}" \
             --disable-systemd \
             --disable-udev \
@@ -126,10 +146,15 @@ jobs:
             --disable-monitor \
             --disable-manpages \
             --disable-datafiles \
-            --enable-tools
+            --enable-tools; then
+            echo "=== config.log ==="
+            cat config.log || true
+            exit 1
+          fi
           make -j"$(nproc)" tools/btproxy
           cp tools/btproxy "../${{ matrix.name }}"
           cd ..
+          chmod +x "${{ matrix.name }}"
           file "${{ matrix.name }}"
 
       - name: Upload artifact
@@ -154,4 +179,4 @@ jobs:
           TAG="bluez-$(date -u +%Y%m%d-%H%M)"
           gh release create "$TAG" dist/*/* \
             --title "Upstream BlueZ btproxy ($TAG)" \
-            --notes "Automated build of upstream BlueZ \`tools/btproxy\` (musl static & glibc across Linux architectures)."
+            --notes "Automated build of upstream BlueZ \`tools/btproxy\` (musl static & glibc)."
