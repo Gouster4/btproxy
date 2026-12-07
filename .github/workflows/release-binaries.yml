@@ -413,11 +413,6 @@ jobs:
             cc_cmd: "zig cc -target riscv64-linux-musl -mcpu=generic-rv64 -static"
             cxx_cmd: "zig c++ -target riscv64-musl -mcpu=generic-rv64 -static"
             use_zig_gnu: "false"
-          - name: btproxy-armeb-musleabi-static
-            target: armeb-linux-musleabi
-            cc_cmd: "zig cc -target armeb-linux-musleabi -static"
-            cxx_cmd: "zig c++ -target armeb-linux-musleabi -static"
-            use_zig_gnu: "false"
           - name: btproxy-thumb-gnuhf-glibc
             target: thumb-linux-gnueabihf
             cc_cmd: "zig cc"
