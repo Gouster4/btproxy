@@ -625,7 +625,7 @@ jobs:
 
   publish:
     needs: [essential, experimental]
-    if: ${ !cancelled() }
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - name: Download built binaries
