@@ -44,7 +44,6 @@ Each release includes binaries built from the workflow's `essential` matrix (41 
 | `btproxy-powerpc-musl-static` | `powerpc` | `musl` | Static | 32-bit PowerPC musl systems |
 | `btproxy-powerpc64-musl-static` | `powerpc64` | `musl` | Static | Big-endian 64-bit PowerPC musl systems |
 | `btproxy-powerpc64le-musl-static` | `powerpc64le` | `musl` | Static | Little-endian 64-bit PowerPC static musl systems |
-| `btproxy-powerpc64le-musl-dynamic` | `powerpc64le` | `musl` | Dynamic | Little-endian 64-bit PowerPC dynamic musl systems |
 | `btproxy-powerpc64le-glibc` | `powerpc64le` | `glibc` | Dynamic | Little-endian 64-bit PowerPC glibc systems |
 | `btproxy-riscv64-glibc` | `riscv64` | `glibc` | Dynamic | 64-bit RISC-V glibc systems |
 | `btproxy-s390x-musl-static` | `s390x` (`arch8`) | `musl` | Static | IBM Z (`s390x`) musl systems |
