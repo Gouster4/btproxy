@@ -163,6 +163,71 @@ jobs:
             cc_cmd: "zig cc -target x86_64-linux-musl -static"
             cxx_cmd: "zig c++ -target x86_64-linux-musl -static"
             use_zig_gnu: "false"
+          - name: btproxy-aarch64_be-glibc
+            target: aarch64_be-linux-gnu
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-armeb-gnu-glibc
+            target: armeb-linux-gnueabi
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-armeb-gnuhf-glibc
+            target: armeb-linux-gnueabihf
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-armeb-musleabi-static
+            target: armeb-linux-musleabi
+            cc_cmd: "zig cc -target armeb-linux-musleabi -static"
+            cxx_cmd: "zig c++ -target armeb-linux-musleabi -static"
+            use_zig_gnu: "false"
+          - name: btproxy-hexagon-musl-static
+            target: hexagon-linux-musl
+            cc_cmd: "zig cc -target hexagon-linux-musl -static"
+            cxx_cmd: "zig c++ -target hexagon-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-loongarch64-glibc
+            target: loongarch64-linux-gnu
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-mips-glibc
+            target: mips-linux-gnu
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-mips64-gnuabi64-glibc
+            target: mips64-linux-gnuabi64
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-mips64-gnuabin32-glibc
+            target: mips64-linux-gnuabin32
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-mips64el-gnuabin32-glibc
+            target: mips64el-linux-gnuabin32
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-powerpc64le-musl-dynamic
+            target: powerpc64le-linux-musl
+            cc_cmd: "zig cc -target powerpc64le-linux-musl"
+            cxx_cmd: "zig c++ -target powerpc64le-linux-musl"
+            use_zig_gnu: "false"
+          - name: btproxy-thumb-musleabi-static
+            target: thumb-linux-musleabi
+            cc_cmd: "zig cc -target thumb-linux-musleabi -static"
+            cxx_cmd: "zig c++ -target thumb-linux-musleabi -static"
+            use_zig_gnu: "false"
+          - name: btproxy-x86_64-gnux32-glibc
+            target: x86_64-linux-gnux32
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
 
     steps:
       - name: Install build dependencies
@@ -348,30 +413,10 @@ jobs:
             cc_cmd: "zig cc -target riscv64-linux-musl -mcpu=generic-rv64 -static"
             cxx_cmd: "zig c++ -target riscv64-musl -mcpu=generic-rv64 -static"
             use_zig_gnu: "false"
-          - name: btproxy-aarch64_be-glibc
-            target: aarch64_be-linux-gnu
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
           - name: btproxy-armeb-musleabi-static
             target: armeb-linux-musleabi
             cc_cmd: "zig cc -target armeb-linux-musleabi -static"
             cxx_cmd: "zig c++ -target armeb-linux-musleabi -static"
-            use_zig_gnu: "false"
-          - name: btproxy-armeb-gnuhf-glibc
-            target: armeb-linux-gnueabihf
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
-          - name: btproxy-armeb-gnu-glibc
-            target: armeb-linux-gnueabi
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
-          - name: btproxy-thumb-musleabi-static
-            target: thumb-linux-musleabi
-            cc_cmd: "zig cc -target thumb-linux-musleabi -static"
-            cxx_cmd: "zig c++ -target thumb-linux-musleabi -static"
             use_zig_gnu: "false"
           - name: btproxy-thumb-gnuhf-glibc
             target: thumb-linux-gnueabihf
@@ -383,26 +428,6 @@ jobs:
             cc_cmd: "zig cc -target thumbeb-linux-musleabihf -static"
             cxx_cmd: "zig c++ -target thumbeb-linux-musleabihf -static"
             use_zig_gnu: "false"
-          - name: btproxy-mips-glibc
-            target: mips-linux-gnu
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
-          - name: btproxy-mips64-gnuabi64-glibc
-            target: mips64-linux-gnuabi64
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
-          - name: btproxy-mips64-gnuabin32-glibc
-            target: mips64-linux-gnuabin32
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
-          - name: btproxy-mips64el-gnuabin32-glibc
-            target: mips64el-linux-gnuabin32
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
           - name: btproxy-powerpc-gnuhf-glibc
             target: powerpc-linux-gnueabihf
             cc_cmd: "zig cc"
@@ -418,31 +443,11 @@ jobs:
             cc_cmd: "zig cc"
             cxx_cmd: "zig c++"
             use_zig_gnu: "true"
-          - name: btproxy-powerpc64le-musl-dynamic
-            target: powerpc64le-linux-musl
-            cc_cmd: "zig cc -target powerpc64le-linux-musl"
-            cxx_cmd: "zig c++ -target powerpc64le-linux-musl"
-            use_zig_gnu: "false"
           - name: btproxy-loongarch32-musl-static
             target: loongarch32-linux-musl
             cc_cmd: "zig cc -target loongarch32-linux-musl -static"
             cxx_cmd: "zig c++ -target loongarch32-linux-musl -static"
             use_zig_gnu: "false"
-          - name: btproxy-loongarch64-glibc
-            target: loongarch64-linux-gnu
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
-          - name: btproxy-hexagon-musl-static
-            target: hexagon-linux-musl
-            cc_cmd: "zig cc -target hexagon-linux-musl -static"
-            cxx_cmd: "zig c++ -target hexagon-linux-musl -static"
-            use_zig_gnu: "false"
-          - name: btproxy-x86_64-gnux32-glibc
-            target: x86_64-linux-gnux32
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
           - name: btproxy-sparc-musl-static
             target: sparc-linux-musl
             cc_cmd: "zig cc -target sparc-linux-musl -static"
