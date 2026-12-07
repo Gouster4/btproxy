@@ -66,7 +66,7 @@ jobs:
             cc_cmd: "zig cc -target s390x-linux-musl -static"
             cxx_cmd: "zig c++ -target s390x-linux-musl -static"
 
-          # Dynamic glibc builds via Debian gcc cross-compilers
+          # Dynamic glibc builds via Debian/Ubuntu gcc cross-compilers
           - name: btproxy-x86_64-glibc
             target: x86_64-linux-gnu
             cc_cmd: "gcc"
@@ -95,10 +95,6 @@ jobs:
             target: powerpc64le-linux-gnu
             cc_cmd: "powerpc64le-linux-gnu-gcc"
             cxx_cmd: "powerpc64le-linux-gnu-g++"
-          - name: btproxy-loongarch64-glibc
-            target: loongarch64-linux-gnu
-            cc_cmd: "loongarch64-linux-gnu-gcc"
-            cxx_cmd: "loongarch64-linux-gnu-g++"
           - name: btproxy-s390x-glibc
             target: s390x-linux-gnu
             cc_cmd: "s390x-linux-gnu-gcc"
@@ -117,7 +113,6 @@ jobs:
             gcc-mipsel-linux-gnu g++-mipsel-linux-gnu \
             gcc-riscv64-linux-gnu g++-riscv64-linux-gnu \
             gcc-powerpc64le-linux-gnu g++-powerpc64le-linux-gnu \
-            gcc-loongarch64-linux-gnu g++-loongarch64-linux-gnu \
             gcc-s390x-linux-gnu g++-s390x-linux-gnu
 
       - name: Setup Zig cross-compiler
