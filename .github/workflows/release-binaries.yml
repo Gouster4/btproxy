@@ -7,6 +7,10 @@ on:
         description: 'BlueZ git ref/branch/tag (default: master)'
         required: false
         default: 'master'
+      zig_version:
+        description: 'Optional Zig version (leave empty for latest/master)'
+        required: false
+        default: ''
       glibc_version:
         description: 'Optional glibc version pin for gnu targets (e.g. 2.28, 2.31)'
         required: false
@@ -24,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Static musl builds via zig cc
+          # Static musl builds via zig cc (baseline CPUs for broad compatibility)
           - name: btproxy-x86_64-musl-static
             target: x86_64-linux-musl
             cc_cmd: "zig cc -target x86_64-linux-musl -static"
@@ -75,12 +79,12 @@ jobs:
             cxx_cmd: "zig c++ -target mips64-linux-musl -static"
           - name: btproxy-riscv64-musl-static
             target: riscv64-linux-musl
-            cc_cmd: "zig cc -target riscv64-linux-musl -static"
-            cxx_cmd: "zig c++ -target riscv64-linux-musl -static"
+            cc_cmd: "zig cc -target riscv64-linux-musl -mcpu=generic_rv64 -static"
+            cxx_cmd: "zig c++ -target riscv64-linux-musl -mcpu=generic_rv64 -static"
           - name: btproxy-riscv32-musl-static
             target: riscv32-linux-musl
-            cc_cmd: "zig cc -target riscv32-linux-musl -static"
-            cxx_cmd: "zig c++ -target riscv32-linux-musl -static"
+            cc_cmd: "zig cc -target riscv32-linux-musl -mcpu=generic_rv32 -static"
+            cxx_cmd: "zig c++ -target riscv32-linux-musl -mcpu=generic_rv32 -static"
           - name: btproxy-powerpc64le-musl-static
             target: powerpc64le-linux-musl
             cc_cmd: "zig cc -target powerpc64le-linux-musl -static"
@@ -99,8 +103,8 @@ jobs:
             cxx_cmd: "zig c++ -target loongarch64-linux-musl -static"
           - name: btproxy-s390x-musl-static
             target: s390x-linux-musl
-            cc_cmd: "zig cc -target s390x-linux-musl -mcpu=z14 -static"
-            cxx_cmd: "zig c++ -target s390x-linux-musl -mcpu=z14 -static"
+            cc_cmd: "zig cc -target s390x-linux-musl -mcpu=arch8 -static"
+            cxx_cmd: "zig c++ -target s390x-linux-musl -mcpu=arch8 -static"
           - name: btproxy-sparc64-musl-static
             target: sparc64-linux-musl
             cc_cmd: "zig cc -target sparc64-linux-musl -static"
@@ -153,8 +157,8 @@ jobs:
             use_zig_gnu: "false"
           - name: btproxy-riscv32-glibc
             target: riscv32-linux-gnu
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
+            cc_cmd: "zig cc -mcpu=generic_rv32"
+            cxx_cmd: "zig c++ -mcpu=generic_rv32"
             use_zig_gnu: "true"
           - name: btproxy-powerpc64le-glibc
             target: powerpc64le-linux-gnu
@@ -187,7 +191,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            autoconf automake libtool pkg-config make curl xz-utils file git ca-certificates \
+            autoconf automake libtool pkg-config make curl xz-utils file git ca-certificates python3 \
             libglib2.0-dev libdbus-1-dev libudev-dev libical-dev libreadline-dev \
             gcc g++ gcc-i686-linux-gnu g++-i686-linux-gnu \
             gcc-aarch64-linux-gnu g++-aarch64-linux-gnu \
@@ -201,31 +205,48 @@ jobs:
       - name: Setup Zig cross-compiler
         uses: goto-bus-stop/setup-zig@v2
         with:
-          version: 0.13.0
+          version: ${{ inputs.zig_version || 'master' }}
 
-      - name: Clone upstream BlueZ
+      - name: Clone upstream BlueZ with retry & mirror fallback
         run: |
           REF="${{ inputs.bluez_ref || 'master' }}"
-          git clone --depth 1 --branch "$REF" https://git.kernel.org/pub/scm/bluetooth/bluez.git bluez
+          rm -rf bluez
+          cloned=0
+          for attempt in 1 2 3 4; do
+            if git clone --depth 1 --branch "$REF" https://git.kernel.org/pub/scm/bluetooth/bluez.git bluez || \
+               git clone --depth 1 --branch "$REF" https://github.com/bluez/bluez.git bluez; then
+              cloned=1
+              break
+            fi
+            rm -rf bluez
+            echo "Clone attempt $attempt failed; retrying in $((attempt * 5))s..."
+            sleep $((attempt * 5))
+          done
+          if [ "$cloned" -ne 1 ]; then
+            echo "::error::Failed to clone bluez ($REF) from git.kernel.org and GitHub mirror after retries"
+            exit 1
+          fi
 
       - name: Build tools/btproxy
         run: |
           print_supported_mcpus() {
             ARCH="${1%%-*}"
             ARCH="${ARCH%%_*}"
-            CPUS="$(zig targets 2>/dev/null | awk -v a="\"$ARCH\"" '
-              $0 ~ a ":" { in_arch=1; next }
-              in_arch && /"cpus":/ { in_cpus=1; next }
-              in_cpus && /\]/ { exit }
-              in_cpus {
-                gsub(/^[[:space:]]*"|"[[:space:]]*,?[[:space:]]*$/, "")
-                if (length($0) > 0) printf "%s ", $0
-              }
-            ' | sed 's/[[:space:]]*$//')"
-
-            if [ -z "$CPUS" ]; then
-              CPUS="(none listed for $ARCH in zig targets)"
-            fi
+            case "$ARCH" in
+              riscv32|riscv64) ARCH="riscv" ;;
+              armeb) ARCH="arm" ;;
+            esac
+            CPUS="$(zig targets 2>/dev/null | python3 -c '
+import json, sys
+arch = sys.argv[1]
+try:
+    data = json.load(sys.stdin)
+    cpus = data.get(arch, {}).get("cpus", [])
+    print(" ".join(str(c) for c in cpus))
+except Exception:
+    pass
+' "$ARCH")"
+            [ -n "$CPUS" ] || CPUS="(none listed for $ARCH in zig targets)"
             echo "::error::supported mcpus: $CPUS"
           }
 
@@ -296,7 +317,11 @@ jobs:
           if [ -n "${{ inputs.glibc_version }}" ]; then
             PIN_SUFFIX="-glibc${{ inputs.glibc_version }}"
           fi
-          TAG="bluez-$(date -u +%Y%m%d-%H%M)${PIN_SUFFIX}"
+          ZIG_SUFFIX=""
+          if [ -n "${{ inputs.zig_version }}" ]; then
+            ZIG_SUFFIX="-zig${{ inputs.zig_version }}"
+          fi
+          TAG="bluez-$(date -u +%Y%m%d-%H%M)${ZIG_SUFFIX}${PIN_SUFFIX}"
           gh release create "$TAG" dist/*/* \
             --title "Upstream BlueZ btproxy ($TAG)" \
-            --notes "Automated build of upstream BlueZ \`tools/btproxy\` (glibc_version='${{ inputs.glibc_version }}')."
+            --notes "Automated build of upstream BlueZ \`tools/btproxy\` (zig_version='${{ inputs.zig_version || 'master' }}', glibc_version='${{ inputs.glibc_version }}')."
