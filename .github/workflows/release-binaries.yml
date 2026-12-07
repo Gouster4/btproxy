@@ -20,23 +20,68 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Static musl builds (ideal for OpenWrt and standalone deployments)
           - name: btproxy-x86_64-musl-static
             target: x86_64-linux-musl
+            static: "true"
+          - name: btproxy-x86-musl-static
+            target: x86-linux-musl
             static: "true"
           - name: btproxy-aarch64-musl-static
             target: aarch64-linux-musl
             static: "true"
           - name: btproxy-armv7-musleabihf-static
-            target: armv7l-linux-musleabihf
+            target: arm-linux-musleabihf
             static: "true"
           - name: btproxy-mipsel-musl-static
             target: mipsel-linux-musl
             static: "true"
+          - name: btproxy-mips-musl-static
+            target: mips-linux-musl
+            static: "true"
+          - name: btproxy-mips64el-musl-static
+            target: mips64el-linux-musl
+            static: "true"
+          - name: btproxy-riscv64-musl-static
+            target: riscv64-linux-musl
+            static: "true"
+          - name: btproxy-powerpc64le-musl-static
+            target: powerpc64le-linux-musl
+            static: "true"
+          - name: btproxy-loongarch64-musl-static
+            target: loongarch64-linux-musl
+            static: "true"
+          - name: btproxy-s390x-musl-static
+            target: s390x-linux-musl
+            static: "true"
+
+          # Dynamic glibc builds
           - name: btproxy-x86_64-glibc
             target: x86_64-linux-gnu
             static: "false"
+          - name: btproxy-x86-glibc
+            target: x86-linux-gnu
+            static: "false"
           - name: btproxy-aarch64-glibc
             target: aarch64-linux-gnu
+            static: "false"
+          - name: btproxy-armv7-gnuhf-glibc
+            target: arm-linux-gnueabihf
+            static: "false"
+          - name: btproxy-mipsel-glibc
+            target: mipsel-linux-gnu
+            static: "false"
+          - name: btproxy-riscv64-glibc
+            target: riscv64-linux-gnu
+            static: "false"
+          - name: btproxy-powerpc64le-glibc
+            target: powerpc64le-linux-gnu
+            static: "false"
+          - name: btproxy-loongarch64-glibc
+            target: loongarch64-linux-gnu
+            static: "false"
+          - name: btproxy-s390x-glibc
+            target: s390x-linux-gnu
             static: "false"
 
     steps:
@@ -109,4 +154,4 @@ jobs:
           TAG="bluez-$(date -u +%Y%m%d-%H%M)"
           gh release create "$TAG" dist/*/* \
             --title "Upstream BlueZ btproxy ($TAG)" \
-            --notes "Automated build of upstream BlueZ \`tools/btproxy\` (musl static & glibc)."
+            --notes "Automated build of upstream BlueZ \`tools/btproxy\` (musl static & glibc across Linux architectures)."
