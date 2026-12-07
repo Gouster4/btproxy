@@ -213,11 +213,6 @@ jobs:
             cc_cmd: "zig cc"
             cxx_cmd: "zig c++"
             use_zig_gnu: "true"
-          - name: btproxy-powerpc64le-musl-dynamic
-            target: powerpc64le-linux-musl
-            cc_cmd: "zig cc -target powerpc64le-linux-musl"
-            cxx_cmd: "zig c++ -target powerpc64le-linux-musl"
-            use_zig_gnu: "false"
           - name: btproxy-thumb-musleabi-static
             target: thumb-linux-musleabi
             cc_cmd: "zig cc -target thumb-linux-musleabi -static"
