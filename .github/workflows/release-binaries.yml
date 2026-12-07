@@ -233,26 +233,6 @@ jobs:
             cc_cmd: "zig cc -target mips64el-linux-muslabin32 -static"
             cxx_cmd: "zig c++ -target mips64el-linux-muslabin32 -static"
             use_zig_gnu: "false"
-          - name: btproxy-x86_64_v2-musl-static
-            target: x86_64-linux-musl
-            cc_cmd: "zig cc -target x86_64-linux-musl -march=x86-64-v2 -static"
-            cxx_cmd: "zig c++ -target x86_64-linux-musl -march=x86-64-v2 -static"
-            use_zig_gnu: "false"
-          - name: btproxy-x86_64_v2-glibc
-            target: x86_64-linux-gnu
-            cc_cmd: "zig cc -march=x86-64-v2"
-            cxx_cmd: "zig c++ -march=x86-64-v2"
-            use_zig_gnu: "true"
-          - name: btproxy-x86_64_v3-musl-static
-            target: x86_64-linux-musl
-            cc_cmd: "zig cc -target x86_64-linux-musl -march=x86-64-v3 -static"
-            cxx_cmd: "zig c++ -target x86_64-linux-musl -march=x86-64-v3 -static"
-            use_zig_gnu: "false"
-          - name: btproxy-x86_64_v3-glibc
-            target: x86_64-linux-gnu
-            cc_cmd: "zig cc -march=x86-64-v3"
-            cxx_cmd: "zig c++ -march=x86-64-v3"
-            use_zig_gnu: "true"
 
     steps:
       - name: Install build dependencies
@@ -558,6 +538,26 @@ jobs:
             cc_cmd: "zig cc -target xtensaeb-linux-musl -static"
             cxx_cmd: "zig c++ -target xtensaeb-linux-musl -static"
             use_zig_gnu: "false"
+          - name: btproxy-x86_64_v2-musl-static
+            target: x86_64-linux-musl
+            cc_cmd: "zig cc -target x86_64-linux-musl -march=x86-64-v2 -static"
+            cxx_cmd: "zig c++ -target x86_64-linux-musl -march=x86-64-v2 -static"
+            use_zig_gnu: "false"
+          - name: btproxy-x86_64_v2-glibc
+            target: x86_64-linux-gnu
+            cc_cmd: "zig cc -march=x86-64-v2"
+            cxx_cmd: "zig c++ -march=x86-64-v2"
+            use_zig_gnu: "true"
+          - name: btproxy-x86_64_v3-musl-static
+            target: x86_64-linux-musl
+            cc_cmd: "zig cc -target x86_64-linux-musl -march=x86-64-v3 -static"
+            cxx_cmd: "zig c++ -target x86_64-linux-musl -march=x86-64-v3 -static"
+            use_zig_gnu: "false"
+          - name: btproxy-x86_64_v3-glibc
+            target: x86_64-linux-gnu
+            cc_cmd: "zig cc -march=x86-64-v3"
+            cxx_cmd: "zig c++ -march=x86-64-v3"
+            use_zig_gnu: "true"
 
     steps:
       - name: Install build dependencies
