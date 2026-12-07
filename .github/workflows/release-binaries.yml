@@ -246,9 +246,8 @@ jobs:
               print(" ".join(seen))
           except Exception:
               pass
-EOF
-          )"
-            [ -n "$CPUS" ] || CPUS="(none listed for $ARCH in zig targets)"
+          EOF
+          )"            [ -n "$CPUS" ] || CPUS="(none listed for $ARCH in zig targets)"
             echo "::error::supported mcpus: $CPUS"
           }
 
