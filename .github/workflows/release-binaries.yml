@@ -99,8 +99,8 @@ jobs:
             cxx_cmd: "zig c++ -target loongarch64-linux-musl -static"
           - name: btproxy-s390x-musl-static
             target: s390x-linux-musl
-            cc_cmd: "zig cc -target s390x_z14-linux-musl -static"
-            cxx_cmd: "zig c++ -target s390x_z14-linux-musl -static"
+            cc_cmd: "zig cc -target s390x-linux-musl -mcpu=z14 -static"
+            cxx_cmd: "zig c++ -target s390x-linux-musl -mcpu=z14 -static"
           - name: btproxy-sparc64-musl-static
             target: sparc64-linux-musl
             cc_cmd: "zig cc -target sparc64-linux-musl -static"
@@ -210,6 +210,25 @@ jobs:
 
       - name: Build tools/btproxy
         run: |
+          print_supported_mcpus() {
+            ARCH="${1%%-*}"
+            ARCH="${ARCH%%_*}"
+            CPUS="$(zig targets 2>/dev/null | awk -v a="\"$ARCH\"" '
+              $0 ~ a ":" { in_arch=1; next }
+              in_arch && /"cpus":/ { in_cpus=1; next }
+              in_cpus && /\]/ { exit }
+              in_cpus {
+                gsub(/^[[:space:]]*"|"[[:space:]]*,?[[:space:]]*$/, "")
+                if (length($0) > 0) printf "%s ", $0
+              }
+            ' | sed 's/[[:space:]]*$//')"
+
+            if [ -z "$CPUS" ]; then
+              CPUS="(none listed for $ARCH in zig targets)"
+            fi
+            echo "::error::supported mcpus: $CPUS"
+          }
+
           cd bluez
           ./bootstrap
           TARGET_TRIPLE="${{ matrix.target }}"
@@ -239,9 +258,15 @@ jobs:
             --enable-tools; then
             echo "=== config.log ==="
             cat config.log || true
+            print_supported_mcpus "${{ matrix.target }}"
             exit 1
           fi
-          make -j"$(nproc)" tools/btproxy
+
+          if ! make -j"$(nproc)" tools/btproxy; then
+            print_supported_mcpus "${{ matrix.target }}"
+            exit 1
+          fi
+
           cp tools/btproxy "../${{ matrix.name }}"
           cd ..
           chmod +x "${{ matrix.name }}"
