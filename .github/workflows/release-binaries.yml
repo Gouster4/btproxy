@@ -99,8 +99,8 @@ jobs:
             cxx_cmd: "zig c++ -target loongarch64-linux-musl -static"
           - name: btproxy-s390x-musl-static
             target: s390x-linux-musl
-            cc_cmd: "zig cc -target s390x-linux-musl -static"
-            cxx_cmd: "zig c++ -target s390x-linux-musl -static"
+            cc_cmd: "zig cc -target s390x_z14-linux-musl -static"
+            cxx_cmd: "zig c++ -target s390x_z14-linux-musl -static"
           - name: btproxy-sparc64-musl-static
             target: sparc64-linux-musl
             cc_cmd: "zig cc -target sparc64-linux-musl -static"
@@ -252,6 +252,7 @@ jobs:
         with:
           name: ${{ matrix.name }}
           path: ${{ matrix.name }}
+          if-no-files-found: ignore
 
   publish:
     needs: build
