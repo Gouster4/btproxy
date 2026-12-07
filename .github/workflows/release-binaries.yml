@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Static musl builds via zig cc (baseline CPUs for broad compatibility)
+          # Tier 1 & Tier 2 static musl builds via zig cc (baseline CPUs for broad compatibility)
           - name: btproxy-x86_64-musl-static
             target: x86_64-linux-musl
             cc_cmd: "zig cc -target x86_64-linux-musl -static"
@@ -57,10 +57,18 @@ jobs:
             target: armeb-linux-musleabihf
             cc_cmd: "zig cc -target armeb-linux-musleabihf -static"
             cxx_cmd: "zig c++ -target armeb-linux-musleabihf -static"
+          - name: btproxy-armeb-musleabi-static
+            target: armeb-linux-musleabi
+            cc_cmd: "zig cc -target armeb-linux-musleabi -static"
+            cxx_cmd: "zig c++ -target armeb-linux-musleabi -static"
           - name: btproxy-thumb-musleabihf-static
             target: thumb-linux-musleabihf
             cc_cmd: "zig cc -target thumb-linux-musleabihf -static"
             cxx_cmd: "zig c++ -target thumb-linux-musleabihf -static"
+          - name: btproxy-thumbeb-musleabihf-static
+            target: thumbeb-linux-musleabihf
+            cc_cmd: "zig cc -target thumbeb-linux-musleabihf -static"
+            cxx_cmd: "zig c++ -target thumbeb-linux-musleabihf -static"
           - name: btproxy-mipsel-musl-static
             target: mipsel-linux-musl
             cc_cmd: "zig cc -target mipsel-linux-musl -static"
@@ -79,8 +87,8 @@ jobs:
             cxx_cmd: "zig c++ -target mips64-linux-musl -static"
           - name: btproxy-riscv64-musl-static
             target: riscv64-linux-musl
-            cc_cmd: "zig cc -target riscv64-linux-musl -mcpu=generic_rv64 -static"
-            cxx_cmd: "zig c++ -target riscv64-linux-musl -mcpu=generic_rv64 -static"
+            cc_cmd: "zig cc -target riscv64-linux-musl -mcpu=generic-rv64 -static"
+            cxx_cmd: "zig c++ -target riscv64-linux-musl -mcpu=generic-rv64 -static"
           - name: btproxy-riscv32-musl-static
             target: riscv32-linux-musl
             cc_cmd: "zig cc -target riscv32-linux-musl -mcpu=generic-rv32 -static"
@@ -101,6 +109,14 @@ jobs:
             target: loongarch64-linux-musl
             cc_cmd: "zig cc -target loongarch64-linux-musl -static"
             cxx_cmd: "zig c++ -target loongarch64-linux-musl -static"
+          - name: btproxy-loongarch32-musl-static
+            target: loongarch32-linux-musl
+            cc_cmd: "zig cc -target loongarch32-linux-musl -static"
+            cxx_cmd: "zig c++ -target loongarch32-linux-musl -static"
+          - name: btproxy-hexagon-musl-static
+            target: hexagon-linux-musl
+            cc_cmd: "zig cc -target hexagon-linux-musl -static"
+            cxx_cmd: "zig c++ -target hexagon-linux-musl -static"
           - name: btproxy-s390x-musl-static
             target: s390x-linux-musl
             cc_cmd: "zig cc -target s390x-linux-musl -mcpu=arch8 -static"
@@ -109,12 +125,8 @@ jobs:
             target: sparc64-linux-musl
             cc_cmd: "zig cc -target sparc64-linux-musl -static"
             cxx_cmd: "zig c++ -target sparc64-linux-musl -static"
-          - name: btproxy-m68k-musl-static
-            target: m68k-linux-musl
-            cc_cmd: "zig cc -target m68k-linux-musl -static"
-            cxx_cmd: "zig c++ -target m68k-linux-musl -static"
 
-          # Dynamic glibc builds (Debian gcc + Zig gnu targets with optional glibc version pin)
+          # Tier 1 & Tier 2 dynamic glibc builds (Debian gcc + Zig gnu targets with optional glibc version pin)
           - name: btproxy-x86_64-glibc
             target: x86_64-linux-gnu
             cc_cmd: "gcc"
@@ -130,6 +142,11 @@ jobs:
             cc_cmd: "aarch64-linux-gnu-gcc"
             cxx_cmd: "aarch64-linux-gnu-g++"
             use_zig_gnu: "false"
+          - name: btproxy-aarch64_be-glibc
+            target: aarch64_be-linux-gnu
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
           - name: btproxy-armv7-gnuhf-glibc
             target: arm-linux-gnueabihf
             cc_cmd: "arm-linux-gnueabihf-gcc"
@@ -140,13 +157,33 @@ jobs:
             cc_cmd: "arm-linux-gnueabi-gcc"
             cxx_cmd: "arm-linux-gnueabi-g++"
             use_zig_gnu: "false"
+          - name: btproxy-armeb-gnuhf-glibc
+            target: armeb-linux-gnueabihf
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-armeb-gnu-glibc
+            target: armeb-linux-gnueabi
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
           - name: btproxy-mipsel-glibc
             target: mipsel-linux-gnu
             cc_cmd: "mipsel-linux-gnu-gcc"
             cxx_cmd: "mipsel-linux-gnu-g++"
             use_zig_gnu: "false"
+          - name: btproxy-mips-glibc
+            target: mips-linux-gnu
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
           - name: btproxy-mips64el-gnuabi64-glibc
             target: mips64el-linux-gnuabi64
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-mips64-gnuabi64-glibc
+            target: mips64-linux-gnuabi64
             cc_cmd: "zig cc"
             cxx_cmd: "zig c++"
             use_zig_gnu: "true"
@@ -165,8 +202,18 @@ jobs:
             cc_cmd: "powerpc64le-linux-gnu-gcc"
             cxx_cmd: "powerpc64le-linux-gnu-g++"
             use_zig_gnu: "false"
+          - name: btproxy-powerpc64-glibc
+            target: powerpc64-linux-gnu
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
           - name: btproxy-powerpc-glibc
             target: powerpc-linux-gnu
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-loongarch64-glibc
+            target: loongarch64-linux-gnu
             cc_cmd: "zig cc"
             cxx_cmd: "zig c++"
             use_zig_gnu: "true"
@@ -177,11 +224,6 @@ jobs:
             use_zig_gnu: "false"
           - name: btproxy-sparc64-glibc
             target: sparc64-linux-gnu
-            cc_cmd: "zig cc"
-            cxx_cmd: "zig c++"
-            use_zig_gnu: "true"
-          - name: btproxy-m68k-glibc
-            target: m68k-linux-gnu
             cc_cmd: "zig cc"
             cxx_cmd: "zig c++"
             use_zig_gnu: "true"
@@ -232,19 +274,33 @@ jobs:
           print_supported_mcpus() {
             ARCH="${1%%-*}"
             ARCH="${ARCH%%_*}"
-            case "$ARCH" in
-              riscv32|riscv64) ARCH="riscv" ;;
-              armeb) ARCH="arm" ;;
-            esac
             CPUS="$(zig targets 2>/dev/null | python3 - "$ARCH" << 'EOF'
           import json
           import sys
 
-          arch = sys.argv[1]
+          needle = sys.argv[1].lower()
+          found = []
+
+          def walk(obj, ctx=""):
+              if isinstance(obj, dict):
+                  for k, v in obj.items():
+                      k_str = str(k)
+                      next_ctx = f"{ctx}.{k_str}" if ctx else k_str
+                      if k_str.lower() == "cpus" and isinstance(v, list):
+                          if needle in next_ctx.lower() or any(needle in str(x).lower() for x in v):
+                              found.extend(str(x) for x in v)
+                      walk(v, next_ctx)
+              elif isinstance(obj, list):
+                  for item in obj:
+                      walk(item, ctx)
+
           try:
-              data = json.load(sys.stdin)
-              cpus = data.get(arch, {}).get("cpus", [])
-              print(" ".join(str(c) for c in cpus))
+              walk(json.load(sys.stdin))
+              seen = []
+              for c in found:
+                  if c not in seen:
+                      seen.append(c)
+              print(" ".join(seen))
           except Exception:
               pass
           EOF
@@ -304,8 +360,186 @@ jobs:
           path: ${{ matrix.name }}
           if-no-files-found: ignore
 
+  experimental-build:
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Tier 4 Linux targets (linker/libc incomplete in Zig; gently fail until supported upstream)
+          - name: btproxy-m68k-musl-static
+            target: m68k-linux-musl
+            cc_cmd: "zig cc -target m68k-linux-musl -static"
+            cxx_cmd: "zig c++ -target m68k-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-m68k-glibc
+            target: m68k-linux-gnu
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-sparc-musl-static
+            target: sparc-linux-musl
+            cc_cmd: "zig cc -target sparc-linux-musl -static"
+            cxx_cmd: "zig c++ -target sparc-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-sparc-glibc
+            target: sparc-linux-gnu
+            cc_cmd: "zig cc"
+            cxx_cmd: "zig c++"
+            use_zig_gnu: "true"
+          - name: btproxy-alpha-musl-static
+            target: alpha-linux-musl
+            cc_cmd: "zig cc -target alpha-linux-musl -static"
+            cxx_cmd: "zig c++ -target alpha-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-arc-musl-static
+            target: arc-linux-musl
+            cc_cmd: "zig cc -target arc-linux-musl -static"
+            cxx_cmd: "zig c++ -target arc-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-arceb-musl-static
+            target: arceb-linux-musl
+            cc_cmd: "zig cc -target arceb-linux-musl -static"
+            cxx_cmd: "zig c++ -target arceb-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-csky-musl-static
+            target: csky-linux-musl
+            cc_cmd: "zig cc -target csky-linux-musl -static"
+            cxx_cmd: "zig c++ -target csky-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-hppa-musl-static
+            target: hppa-linux-musl
+            cc_cmd: "zig cc -target hppa-linux-musl -static"
+            cxx_cmd: "zig c++ -target hppa-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-hppa64-musl-static
+            target: hppa64-linux-musl
+            cc_cmd: "zig cc -target hppa64-linux-musl -static"
+            cxx_cmd: "zig c++ -target hppa64-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-microblaze-musl-static
+            target: microblaze-linux-musl
+            cc_cmd: "zig cc -target microblaze-linux-musl -static"
+            cxx_cmd: "zig c++ -target microblaze-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-microblazeel-musl-static
+            target: microblazeel-linux-musl
+            cc_cmd: "zig cc -target microblazeel-linux-musl -static"
+            cxx_cmd: "zig c++ -target microblazeel-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-or1k-musl-static
+            target: or1k-linux-musl
+            cc_cmd: "zig cc -target or1k-linux-musl -static"
+            cxx_cmd: "zig c++ -target or1k-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-sh-musl-static
+            target: sh-linux-musl
+            cc_cmd: "zig cc -target sh-linux-musl -static"
+            cxx_cmd: "zig c++ -target sh-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-sheb-musl-static
+            target: sheb-linux-musl
+            cc_cmd: "zig cc -target sheb-linux-musl -static"
+            cxx_cmd: "zig c++ -target sheb-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-xtensa-musl-static
+            target: xtensa-linux-musl
+            cc_cmd: "zig cc -target xtensa-linux-musl -static"
+            cxx_cmd: "zig c++ -target xtensa-linux-musl -static"
+            use_zig_gnu: "false"
+          - name: btproxy-xtensaeb-musl-static
+            target: xtensaeb-linux-musl
+            cc_cmd: "zig cc -target xtensaeb-linux-musl -static"
+            cxx_cmd: "zig c++ -target xtensaeb-linux-musl -static"
+            use_zig_gnu: "false"
+
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            autoconf automake libtool pkg-config make curl xz-utils file git ca-certificates python3 \
+            libglib2.0-dev libdbus-1-dev libudev-dev libical-dev libreadline-dev
+
+      - name: Setup Zig cross-compiler
+        uses: goto-bus-stop/setup-zig@v2
+        with:
+          version: ${{ inputs.zig_version || 'master' }}
+
+      - name: Clone upstream BlueZ with retry & mirror fallback
+        run: |
+          REF="${{ inputs.bluez_ref || 'master' }}"
+          rm -rf bluez
+          cloned=0
+          for attempt in 1 2 3 4; do
+            if git clone --depth 1 --branch "$REF" https://git.kernel.org/pub/scm/bluetooth/bluez.git bluez || \
+               git clone --depth 1 --branch "$REF" https://github.com/bluez/bluez.git bluez; then
+              cloned=1
+              break
+            fi
+            rm -rf bluez
+            echo "Clone attempt $attempt failed; retrying in $((attempt * 5))s..."
+            sleep $((attempt * 5))
+          done
+          if [ "$cloned" -ne 1 ]; then
+            echo "::warning::Failed to clone bluez ($REF) after retries"
+            exit 1
+          fi
+
+      - name: Build tools/btproxy (best-effort Tier 4)
+        run: |
+          cd bluez
+          ./bootstrap
+          TARGET_TRIPLE="${{ matrix.target }}"
+          GLIBC_PIN="${{ inputs.glibc_version }}"
+          if [ "${{ matrix.use_zig_gnu }}" = "true" ] && [ -n "$GLIBC_PIN" ]; then
+            TARGET_TRIPLE="${TARGET_TRIPLE}.${GLIBC_PIN}"
+            export CC="${{ matrix.cc_cmd }} -target ${TARGET_TRIPLE}"
+            export CXX="${{ matrix.cxx_cmd }} -target ${TARGET_TRIPLE}"
+          elif [ "${{ matrix.use_zig_gnu }}" = "true" ]; then
+            export CC="${{ matrix.cc_cmd }} -target ${TARGET_TRIPLE}"
+            export CXX="${{ matrix.cxx_cmd }} -target ${TARGET_TRIPLE}"
+          else
+            export CC="${{ matrix.cc_cmd }}"
+            export CXX="${{ matrix.cxx_cmd }}"
+          fi
+
+          if ! ./configure \
+            --host="${TARGET_TRIPLE}" \
+            --disable-systemd \
+            --disable-udev \
+            --disable-cups \
+            --disable-obex \
+            --disable-client \
+            --disable-monitor \
+            --disable-manpages \
+            --disable-datafiles \
+            --enable-tools; then
+            echo "::warning::Experimental target ${{ matrix.name }} (${TARGET_TRIPLE}) not yet supported by Zig linker/libc"
+            exit 1
+          fi
+
+          if ! make -j"$(nproc)" tools/btproxy; then
+            echo "::warning::Experimental target ${{ matrix.name }} failed during make"
+            exit 1
+          fi
+
+          cp tools/btproxy "../${{ matrix.name }}"
+          cd ..
+          chmod +x "${{ matrix.name }}"
+          file "${{ matrix.name }}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.name }}
+          if-no-files-found: ignore
+
   publish:
-    needs: build
+    needs: [build, experimental-build]
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'failure') }}
     runs-on: ubuntu-24.04
     steps:
       - name: Download built binaries
